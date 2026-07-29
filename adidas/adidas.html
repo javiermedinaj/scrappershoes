@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adidas · Gazelle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: oklch(97% 0.005 80);
+      --bg-alt: oklch(93% 0.005 80);
+      --surface: #fff;
+      --border: oklch(88% 0.005 80);
+      --border-strong: oklch(75% 0.005 80);
+      --text: oklch(18% 0.005 80);
+      --text-muted: oklch(50% 0.005 80);
+      --text-dim: oklch(65% 0.005 80);
+      --accent: oklch(18% 0.005 80);
+      --accent-hover: oklch(30% 0.005 80);
+      --badge-bg: oklch(18% 0.005 80);
+      --badge-text: #fff;
+      --font-display: 'DM Serif Display', serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+    .app { max-width: 1120px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+    /* Nav */
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 2rem; margin-bottom: 3rem;
+      border-bottom: 1px solid var(--border);
+      animation: fadeSlideUp 0.5s var(--ease-out-expo) both;
+    }
+    .nav-left { display: flex; align-items: center; gap: 0.75rem; }
+    .nav-logo {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--accent); display: flex; align-items: center; justify-content: center;
+    }
+    .nav-logo svg { width: 22px; height: 22px; fill: #fff; }
+    .nav-title { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em; }
+    .nav-sub { font-size: 0.8rem; color: var(--text-muted); font-weight: 400; }
+    .nav-actions { display: flex; gap: 0.5rem; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.55rem 1.1rem; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 0.8rem;
+      font-family: var(--font-body); font-weight: 500; cursor: pointer;
+      transition: all 0.2s var(--ease-out-quart); text-decoration: none;
+    }
+    .btn:hover { border-color: var(--border-strong); background: var(--bg-alt); }
+    .btn-ghost { border-color: transparent; background: transparent; color: var(--text-muted); }
+    .btn-ghost:hover { background: var(--bg-alt); color: var(--text); }
+
+    /* States */
+    .state {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 5rem 2rem; gap: 1rem;
+      animation: fadeIn 0.4s var(--ease-out-expo) both;
+    }
+    .state-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
+    }
+    .state-icon.loading { background: var(--bg-alt); color: var(--text-muted); }
+    .state-icon.error { background: oklch(60% 0.15 25 / 0.1); color: oklch(50% 0.15 25); }
+    .state-title { font-size: 1.05rem; font-weight: 600; }
+    .state-desc { font-size: 0.85rem; color: var(--text-muted); max-width: 300px; line-height: 1.5; }
+    .spinner { animation: spin 0.8s linear infinite; }
+
+    /* Hero split */
+    .hero {
+      display: grid; grid-template-columns: 1fr 1fr; min-height: 420px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; overflow: hidden;
+      animation: fadeSlideUp 0.6s var(--ease-out-expo) both; animation-delay: 0.1s;
+    }
+    .hero-image {
+      background: var(--bg-alt); display: flex; align-items: center; justify-content: center;
+      padding: 2rem; position: relative; overflow: hidden;
+    }
+    .hero-image::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at center, transparent 40%, var(--bg-alt) 100%);
+      pointer-events: none;
+    }
+    .hero-image img {
+      max-width: 100%; max-height: 380px; object-fit: contain;
+      position: relative; z-index: 1;
+      animation: fadeIn 0.8s var(--ease-out-expo) both; animation-delay: 0.3s;
+    }
+    .hero-image .placeholder {
+      display: flex; flex-direction: column; align-items: center; gap: 0.75rem;
+      color: var(--text-dim); z-index: 1;
+    }
+    .hero-image .placeholder i { font-size: 3rem; }
+
+    .hero-info {
+      padding: 2.5rem; display: flex; flex-direction: column; justify-content: center;
+      animation: fadeSlideUp 0.6s var(--ease-out-expo) both; animation-delay: 0.2s;
+    }
+    .hero-badges { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .badge {
+      font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 0.3rem 0.7rem; border-radius: 6px;
+      background: var(--bg-alt); color: var(--text-muted);
+    }
+    .badge-brand { background: var(--badge-bg); color: var(--badge-text); }
+    .badge-source { background: oklch(72% 0.08 250 / 0.15); color: oklch(40% 0.1 250); }
+
+    .hero-name {
+      font-family: var(--font-display); font-size: clamp(1.5rem, 3vw, 2.2rem);
+      line-height: 1.15; color: var(--text); margin-bottom: 1.25rem;
+      font-weight: 400;
+    }
+
+    .hero-pricing { display: flex; align-items: baseline; gap: 0.75rem; margin-bottom: 1.5rem; }
+    .hero-price { font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; }
+    .hero-price-original { font-size: 1.1rem; color: var(--text-dim); text-decoration: line-through; }
+
+    .hero-details {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+    .hero-detail {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.8rem; color: var(--text-muted);
+    }
+    .hero-detail i { width: 14px; color: var(--text-dim); font-size: 0.75rem; }
+    .hero-detail strong { color: var(--text); font-weight: 600; }
+
+    .hero-cta {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+      padding: 0.85rem 1.5rem; border-radius: 10px;
+      background: var(--accent); color: #fff; font-size: 0.9rem;
+      font-weight: 600; text-decoration: none; font-family: var(--font-body);
+      transition: all 0.2s var(--ease-out-quart); align-self: flex-start;
+    }
+    .hero-cta:hover { background: var(--accent-hover); transform: translateY(-1px); }
+
+    /* Sizes */
+    .sizes-section {
+      margin-top: 1.5rem; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 1.5rem;
+      animation: fadeSlideUp 0.5s var(--ease-out-expo) both; animation-delay: 0.15s;
+    }
+    .sizes-section.hidden { display: none; }
+    .sizes-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+    .sizes-header h3 { font-size: 0.9rem; font-weight: 600; }
+    .sizes-header span { font-size: 0.8rem; color: var(--text-muted); }
+    .sizes-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .size-chip {
+      padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid var(--border);
+      font-size: 0.8rem; font-weight: 500; color: var(--text);
+      background: var(--surface); transition: all 0.2s var(--ease-out-quart);
+    }
+    .size-chip:hover { border-color: var(--accent); background: var(--bg-alt); }
+
+    /* JSON */
+    .json-section {
+      margin-top: 1.5rem; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; overflow: hidden;
+      animation: fadeSlideUp 0.5s var(--ease-out-expo) both; animation-delay: 0.2s;
+    }
+    .json-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.25rem; border-bottom: 1px solid var(--border);
+    }
+    .json-header-left { display: flex; align-items: center; gap: 0.75rem; }
+    .json-header-left h3 { font-size: 0.85rem; font-weight: 600; }
+    .json-header-left p { font-size: 0.75rem; color: var(--text-muted); }
+    .json-body { padding: 1.25rem; }
+    .json-body pre {
+      background: oklch(16% 0.005 80); border-radius: 12px; padding: 1rem;
+      font-size: 0.78rem; line-height: 1.6; color: oklch(85% 0.005 80);
+      overflow: auto; white-space: pre-wrap; word-break: break-word;
+      max-height: 50vh; border: 1px solid oklch(25% 0.005 80);
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
+    @media (max-width: 768px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-image { min-height: 240px; padding: 1.5rem; }
+      .hero-image img { max-height: 240px; }
+      .hero-info { padding: 1.5rem; }
+      .hero-details { grid-template-columns: 1fr; }
+      .nav { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .nav-actions { width: 100%; }
+      .nav-actions .btn { flex: 1; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Nav -->
+    <nav class="nav">
+      <div class="nav-left">
+        <div class="nav-logo">
+          <svg viewBox="0 0 48 48"><path d="M6 36L18 12l12 24H6z" fill="currentColor"/></svg>
+        </div>
+        <div>
+          <div class="nav-title">Adidas</div>
+          <div class="nav-sub" id="meta-text">Cargando…</div>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <a href="/index.html" class="btn btn-ghost"><i class="fas fa-arrow-left"></i> Volver</a>
+        <button id="refresh-btn" class="btn"><i class="fas fa-rotate"></i> Recargar</button>
+      </div>
+    </nav>
+
+    <!-- Loading -->
+    <div id="loading-state" class="state">
+      <div class="state-icon loading"><i class="fas fa-circle-notch spinner"></i></div>
+      <p class="state-title">Cargando producto</p>
+      <p class="state-desc">Obteniendo datos desde el archivo JSON…</p>
+    </div>
+
+    <!-- Error -->
+    <div id="error-state" class="state hidden">
+      <div class="state-icon error"><i class="fas fa-triangle-exclamation"></i></div>
+      <p class="state-title">Error al cargar</p>
+      <p class="state-desc" id="error-message"></p>
+      <div style="margin-top:0.5rem">
+        <button id="retry-btn" class="btn"><i class="fas fa-redo"></i> Reintentar</button>
+      </div>
+    </div>
+
+    <!-- Product -->
+    <div id="product-container" class="hidden">
+      <!-- Hero -->
+      <div class="hero">
+        <div class="hero-image">
+          <img id="product-image" src="" alt="" />
+        </div>
+        <div class="hero-info">
+          <div class="hero-badges">
+            <span class="badge badge-brand">Adidas</span>
+            <span class="badge badge-source" id="product-source-badge"></span>
+          </div>
+          <h2 class="hero-name" id="product-name"></h2>
+          <div class="hero-pricing">
+            <span class="hero-price" id="product-price"></span>
+            <span class="hero-price-original" id="product-original-price"></span>
+          </div>
+          <div class="hero-details">
+            <div class="hero-detail"><i class="fas fa-hashtag"></i> ID: <strong id="product-id"></strong></div>
+            <div class="hero-detail"><i class="fas fa-palette"></i> Color: <strong id="product-color"></strong></div>
+            <div class="hero-detail"><i class="fas fa-box"></i> Disponibilidad: <strong id="product-availability"></strong></div>
+            <div class="hero-detail"><i class="fas fa-money-bill-wave"></i> Moneda: <strong id="product-currency"></strong></div>
+          </div>
+          <a id="product-url" href="#" target="_blank" rel="noreferrer" class="hero-cta">
+            <i class="fas fa-external-link-alt"></i> Ver en Adidas.com.ar
+          </a>
+        </div>
+      </div>
+
+      <!-- Sizes -->
+      <div id="sizes-section" class="sizes-section hidden">
+        <div class="sizes-header">
+          <i class="fas fa-shoe-prints" style="color:var(--text-dim)"></i>
+          <h3>Tallas disponibles</h3>
+          <span id="sizes-count"></span>
+        </div>
+        <div id="sizes-grid" class="sizes-grid"></div>
+      </div>
+
+      <!-- JSON -->
+      <div class="json-section">
+        <div class="json-header">
+          <div class="json-header-left">
+            <i class="fas fa-code" style="color:var(--text-dim)"></i>
+            <div>
+              <h3>JSON del producto</h3>
+              <p>Datos crudos del archivo</p>
+            </div>
+          </div>
+          <button id="copy-json-btn" class="btn"><i class="fas fa-copy"></i> Copiar</button>
+        </div>
+        <div class="json-body">
+          <pre id="json-pre"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const loadingEl = document.getElementById('loading-state');
+    const errorEl = document.getElementById('error-state');
+    const productContainer = document.getElementById('product-container');
+    const metaEl = document.getElementById('meta-text');
+    const errorMsgEl = document.getElementById('error-message');
+    const refreshBtn = document.getElementById('refresh-btn');
+    const retryBtn = document.getElementById('retry-btn');
+    const copyBtn = document.getElementById('copy-json-btn');
+
+    const productImage = document.getElementById('product-image');
+    const productName = document.getElementById('product-name');
+    const productPrice = document.getElementById('product-price');
+    const productOriginalPrice = document.getElementById('product-original-price');
+    const productId = document.getElementById('product-id');
+    const productColor = document.getElementById('product-color');
+    const productAvailability = document.getElementById('product-availability');
+    const productCurrency = document.getElementById('product-currency');
+    const productUrl = document.getElementById('product-url');
+    const productSourceBadge = document.getElementById('product-source-badge');
+    const sizesSection = document.getElementById('sizes-section');
+    const sizesGrid = document.getElementById('sizes-grid');
+    const sizesCount = document.getElementById('sizes-count');
+    const jsonPre = document.getElementById('json-pre');
+
+    let lastJsonString = '';
+
+    function setStatus({ loading = false, error = false } = {}) {
+      loadingEl.classList.toggle('hidden', !loading);
+      errorEl.classList.toggle('hidden', !error);
+      productContainer.classList.add('hidden');
+    }
+
+    function showProduct() {
+      loadingEl.classList.add('hidden');
+      errorEl.classList.add('hidden');
+      productContainer.classList.remove('hidden');
+    }
+
+    function formatPrice(val) {
+      if (val === null || val === undefined) return '—';
+      const num = typeof val === 'string' ? parseFloat(val.replace(/[^0-9.,]/g, '').replace(',', '.')) : val;
+      if (isNaN(num)) return val;
+      return '$' + num.toLocaleString('es-AR');
+    }
+
+    async function loadProduct() {
+      setStatus({ loading: true });
+      metaEl.textContent = 'Cargando…';
+
+      try {
+        const res = await fetch('/api/products/adidas');
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || 'Error cargando producto');
+
+        const products = data.products || [];
+        if (products.length === 0) throw new Error('No se encontraron productos');
+
+        const p = products[0];
+        metaEl.textContent = p.name || 'Producto';
+
+        if (p.image) {
+          productImage.src = p.image;
+          productImage.alt = p.name || 'Producto Adidas';
+        } else {
+          productImage.style.display = 'none';
+          const placeholder = document.createElement('div');
+          placeholder.className = 'placeholder';
+          placeholder.innerHTML = '<i class="fas fa-image"></i><span style="font-size:0.85rem;color:var(--text-dim)">Sin imagen</span>';
+          document.querySelector('.hero-image').appendChild(placeholder);
+        }
+
+        productName.textContent = p.name || 'Sin nombre';
+        productPrice.textContent = formatPrice(p.price);
+        productId.textContent = p.id || '—';
+
+        if (p.originalPrice && p.originalPrice !== p.price) {
+          productOriginalPrice.textContent = formatPrice(p.originalPrice);
+          productOriginalPrice.style.display = '';
+        } else {
+          productOriginalPrice.style.display = 'none';
+        }
+
+        productColor.textContent = p.color || 'No especificado';
+
+        const avail = p.availability || 'Desconocida';
+        if (avail.toLowerCase().includes('stock') || avail === 'InStock' || avail === 'true') {
+          productAvailability.innerHTML = '<span style="color:oklch(45% 0.12 145)">● En stock</span>';
+        } else if (avail.toLowerCase().includes('out') || avail === 'false') {
+          productAvailability.innerHTML = '<span style="color:oklch(50% 0.15 25)">● Sin stock</span>';
+        } else {
+          productAvailability.textContent = avail;
+        }
+
+        productCurrency.textContent = p.currency || 'ARS';
+        productSourceBadge.textContent = p.source || 'desconocido';
+
+        if (p.url) {
+          productUrl.href = p.url;
+          productUrl.style.display = '';
+        } else {
+          productUrl.style.display = 'none';
+        }
+
+        if (p.sizes && p.sizes.length > 0) {
+          sizesSection.classList.remove('hidden');
+          sizesCount.textContent = `${p.sizes.length} tallas`;
+          sizesGrid.innerHTML = p.sizes.map(s =>
+            `<span class="size-chip">${s}</span>`
+          ).join('');
+        } else {
+          sizesSection.classList.add('hidden');
+        }
+
+        lastJsonString = JSON.stringify(p, null, 2);
+        jsonPre.textContent = lastJsonString;
+
+        showProduct();
+      } catch (err) {
+        setStatus({ error: true });
+        metaEl.textContent = 'Error';
+        errorMsgEl.textContent = err?.message || String(err);
+      }
+    }
+
+    copyBtn.addEventListener('click', async () => {
+      if (!lastJsonString) return;
+      try {
+        await navigator.clipboard.writeText(lastJsonString);
+        const old = copyBtn.innerHTML;
+        copyBtn.innerHTML = '<i class="fas fa-check"></i> Copiado';
+        setTimeout(() => (copyBtn.innerHTML = old), 900);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = lastJsonString;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch {}
+        ta.remove();
+      }
+    });
+
+    refreshBtn.addEventListener('click', loadProduct);
+    retryBtn.addEventListener('click', loadProduct);
+
+    loadProduct();
+  </script>
+</body>
+</html>

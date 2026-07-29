@@ -1,0 +1,30 @@
+name: Monitor Puma Speedcat OG
+
+on:
+  schedule:
+    - cron: "0 */12 * * *"   # cada 12 horas
+  workflow_dispatch:           # permite correrlo manualmente desde GitHub
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci --omit=dev
+
+      - name: Run monitor
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          MAIL_DESTINO: ${{ secrets.MAIL_DESTINO }}
+          PRECIO_LIMITE: ${{ secrets.PRECIO_LIMITE }}
+        run: node monitor.js --once

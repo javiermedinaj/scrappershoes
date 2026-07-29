@@ -1,0 +1,12 @@
+node_modules/
+.env
+.playwright-mcp/
+
+# Salidas generadas por scrapers viejos
+*.csv
+*.json
+!package.json
+!package-lock.json
+!vercel.json
+!example.json
+!classproduct.json
