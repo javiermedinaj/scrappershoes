@@ -1,0 +1,42 @@
+name: Monitor Adidas
+
+on:
+  schedule:
+    - cron: "30 */12 * * *"   # cada 12 horas, desfasado 30' del de Puma
+  workflow_dispatch:           # permite correrlo manualmente desde GitHub
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci --omit=dev
+
+      # CRÍTICO: instala Google Chrome real en el runner.
+      # Sin esto, channel: 'chrome' falla y Akamai bloquea todo.
+      - name: Install Chrome
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+
+      # Librerías de sistema de Linux que Chrome necesita.
+      - name: Install Playwright system deps
+        run: npx playwright install-deps chromium
+
+      - name: Run monitor
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          MAIL_DESTINO: ${{ secrets.MAIL_DESTINO }}
+          ADIDAS_PRECIO_LIMITE: ${{ secrets.ADIDAS_PRECIO_LIMITE }}
+          CI: "true"
+        run: node adidas_monitor.js --once

@@ -1,29 +1,26 @@
-# Puma Price Monitor
+# ScrapperShoes — Monitor de precios
 
-Monitor de precios de productos de **Puma Argentina** (zapatillas Speedcat OG).
-Hace fetch puro del HTML de la página del producto, parsea el JSON-LD de schema.org
-y envía una alerta por email (vía Resend) cuando el precio baja del umbral configurado.
+Monitor de precios de zapatillas en **Puma Argentina** y **Adidas Argentina**.
+Hace scraping de la página del producto y envía una alerta por email (vía
+[Resend](https://resend.com)) cuando el precio baja del umbral configurado.
 
-> Sin navegador, sin Playwright, sin Puppeteer — un simple `fetch` basta porque Puma
-> renderiza el precio server-side en el HTML.
+> Puma se scrapea con `fetch` puro (sin navegador) porque renderiza el precio
+> server-side en el HTML. Adidas usa **Akamai Bot Manager** y requiere Chrome
+> real con stealth plugin para bypassar el bloqueo anti-bot.
 
 ![Ejemplo de alerta por email](example.png)
 
 ---
 
-## Cómo funciona
+## Monitores
 
-1. `lib/puma.js` hace `fetch` a cada URL del array `PRODUCT_URLS`.
-2. Del HTML extrae el bloque `<script type="application/ld+json">` (schema.org/Product).
-3. Devuelve `{ name, price, url }` por cada producto.
-4. Si algún `price` es `<= PRECIO_LIMITE`, se envía un mail con el listado.
+| Marca  | Archivo              | Estrategia                                     | Anti-bot   |
+| ------ | -------------------- | ---------------------------------------------- | ---------- |
+| Puma   | `monitor.js`         | `fetch` puro + parseo JSON-LD                  | ninguno    |
+| Adidas | `adidas_monitor.js`  | Playwright + Chrome real + stealth plugin      | Akamai     |
 
-```
-fetch HTML → regex JSON-LD → JSON.parse → { name, price, url }
-```
-
-El producto sale del PDP (`/pd/...`), no de la API interna de Salesforce (SLAS),
-que requiere token de guest y se evita por completo.
+Ambos devuelven `{ name, price, url }` por producto y notifican por email
+si el precio está bajo el umbral.
 
 ---
 
@@ -32,15 +29,18 @@ que requiere token de guest y se evita por completo.
 ```
 puma/
 ├── lib/
-│   └── puma.js          Núcleo: fetch + JSON-LD → { name, price, url }
-├── api/
-│   └── monitor.js       Serverless function para Vercel Cron
-├── monitor.js           Entry CLI (local / GitHub Actions)
-├── vercel.json          Cron trigger → /api/monitor
+│   ├── puma.js            Núcleo Puma: fetch + JSON-LD → { name, price, url }
+│   └── adidas.js          Núcleo Adidas: Playwright + Chrome real (bypass Akamai)
 ├── .github/workflows/
-│   └── monitor.yml      Cron cada 12h + ejecución manual
-├── adidas/              Scraper de Adidas (aislado, no se usa)
-├── legacy/              Scrapers viejos de Puma (Playwright)
+│   ├── monitor.yml        Cron Puma (cada 12h) + ejecución manual
+│   └── adidas.yml        Cron Adidas (cada 12h, +30min) con install de Chrome
+├── monitor.js             Entry CLI Puma (local / GitHub Actions)
+├── adidas_monitor.js      Entry CLI Adidas (local / GitHub Actions)
+├── adidas/
+│   └── SCRAPING_ADIDAS.md  Doc técnica del bypass de Akamai
+├── legacy/                Scrapers viejos (de referencia, no se usan)
+├── README.md
+├── example.png
 └── package.json
 ```
 
@@ -48,22 +48,22 @@ puma/
 
 ## Variables de entorno
 
-| Variable         | Descripción                         | Default  |
-| ---------------- | ----------------------------------- | -------- |
-| `RESEND_API_KEY` | API key de Resend (obligatoria)     | —        |
-| `MAIL_DESTINO`   | Email al que llegan las alertas     | —        |
-| `PRECIO_LIMITE`  | Umbral de precio en ARS             | `130000` |
+| Variable                | Descripción                            | Default en código |
+| ----------------------- | -------------------------------------- | ------------------ |
+| `RESEND_API_KEY`        | API key de Resend (obligatoria)        | —                  |
+| `MAIL_DESTINO`          | Email al que llegan las alertas        | —                  |
+| `PRECIO_LIMITE`         | Umbral Puma en ARS                     | `130000`           |
+| `ADIDAS_PRECIO_LIMITE`  | Umbral Adidas en ARS                   | `130000`           |
 
 ### Dónde configurarlas
 
-| Plataforma       | Dónde                                                                          |
-| ---------------- | ----------------------------------------------------------------------------- |
-| **Local**        | Archivo `.env` en la raíz (no se commitea)                                    |
-| **Vercel**       | Project Settings → Environment Variables                                     |
-| **GitHub Actions** | Repo Settings → Secrets and variables → Actions → New repository secret     |
+| Plataforma         | Dónde                                                                        |
+| ------------------ | ---------------------------------------------------------------------------- |
+| **Local**          | Archivo `.env` en la raíz (no se commitea, está en `.gitignore`)            |
+| **GitHub Actions** | Repo → Settings → Secrets and variables → Actions → New repository secret    |
 
-> El `.env` **nunca** se sube a Git (está en `.gitignore`).
-> En Vercel y GitHub Actions se cargan como variables/secretos de cada plataforma.
+> El `.env` **nunca** se sube a Git. En GitHub Actions se cargan como **secrets**
+> y el workflow las inyecta en el proceso con `env:`.
 
 ---
 
@@ -73,71 +73,104 @@ puma/
 # Instalar dependencias
 npm install
 
-# Ejecutar una vez
-node monitor.js --once
+# --- Puma ---
+node monitor.js --once        # una sola ejecución
+node monitor.js               # ahora + cron cada 12h
 
-# Ejecutar ahora + cron cada 12 horas
-node monitor.js
+# --- Adidas (requiere Google Chrome instalado) ---
+node adidas_monitor.js --once
+node adidas_monitor.js        # ahora + cron cada 12h
 ```
 
-Salida esperada:
+Salida esperada (Puma):
 
 ```
 ⏰ [29/7/2026, 02:44:12] Ejecutando monitor...
    Monitoreando 4 URL(s).
-   → Zapatillas Speedcat OG | $169999 | https://ar.puma.com/pd/zapatillas-speedcat-og/398846.html?color=02
-   → Zapatillas Speedcat OG | $169999 | https://ar.puma.com/pd/zapatillas-speedcat-og/398846.html?color=38
+   → Zapatillas Speedcat OG | $169999 | https://ar.puma.com/.../398846.html?color=02
+   → Zapatillas Speedcat OG | $169999 | https://ar.puma.com/.../398846.html?color=38
 💰 Ningún producto bajo $130000. Nada que reportar.
+✅ Ejecución única completada.
+```
+
+Salida esperada (Adidas):
+
+```
+⏰ [30/7/2026, 07:56:16] Ejecutando monitor de Adidas...
+   Monitoreando 3 URL(s).
+🏠 Visitando home de Adidas...
+👟 Navegando a https://www.adidas.com.ar/.../JI2063.html...
+   → Zapatillas Gazelle Indoor | $179999 | https://www.adidas.com.ar/.../JI2063.html
+   → Zapatillas Gazelle Indoor | $101999 | https://www.adidas.com.ar/.../JI2061.html
+🚨 ¡1 producto(s) bajo $130000! Enviando mail...
+📧 Mail enviado. ID: 3b707ce7-...
 ✅ Ejecución única completada.
 ```
 
 ---
 
-## Agregar productos / colores
+## Agregar productos / variantes
 
-Editá el array `PRODUCT_URLS` en `lib/puma.js`:
+Editá el array `PRODUCT_URLS` en el `lib/` correspondiente:
 
 ```js
+// lib/puma.js
 export const PRODUCT_URLS = [
   "https://ar.puma.com/pd/zapatillas-speedcat-og/398846.html?color=02",
   "https://ar.puma.com/pd/zapatillas-speedcat-og/398846.html?color=31",
-  // agregá las URLs que quieras
 ];
 ```
 
-Se procesan en paralelo; si una falla no frena a las demás, y si hay varias ofertas
-se manda **un solo mail** con el listado completo.
+```js
+// lib/adidas.js
+export const PRODUCT_URLS = [
+  "https://www.adidas.com.ar/zapatillas-gazelle/JI2063.html",
+  "https://www.adidas.com.ar/otro-modelo/COD123.html",
+];
+```
+
+- **Puma** procesa las URLs en paralelo (`Promise.allSettled`).
+- **Adidas** procesa en serie (no levanta múltiples Chrome a la vez).
+- Si hay varias ofertas se manda **un solo mail** con el listado completo.
 
 ---
 
-## Deploy
+## Deploy: GitHub Actions
 
-### Vercel (Cron)
+Los workflows viven en `.github/workflows/` y corren cada 12 horas. También
+se pueden disparar a mano desde la pestaña **Actions** del repo
+(`workflow_dispatch`).
 
-1. Subí el repo a GitHub.
-2. Importá el proyecto en [vercel.com](https://vercel.com) (detecta `vercel.json`).
-3. Agregá las variables de entorno (`RESEND_API_KEY`, `MAIL_DESTINO`, `PRECIO_LIMITE`).
-4. Vercel ejecuta `GET /api/monitor` cada 12 horas según el schedule de `vercel.json`.
+### Puma — `.github/workflows/monitor.yml`
 
-> En el plan Hobby, los cron jobs están limitados a **2 por día**. Para `0 */12 * * *`
-> (2 veces/día) alcanza; si necesitás más frecuencia pasá a Pro.
+Simple: checkout → setup-node → `npm ci --omit=dev` → `node monitor.js --once`.
+Sin navegador, sin pasos extra.
 
-### GitHub Actions
+### Adidas — `.github/workflows/adidas.yml`
 
-El workflow `.github/workflows/monitor.yml` corre cada 12 horas y también a mano
-(`workflow_dispatch`). Solo necesita los secrets configurados en el repo.
+Requiere un paso adicional para **instalar Google Chrome real** en el runner,
+porque Akamai bloquea Chromium headless por TLS fingerprint:
 
-### Local (permanente)
+| Step | Por qué |
+| ---- | ------- |
+| `browser-actions/setup-chrome@v1` | Descarga e instala Chrome estable |
+| `npx playwright install-deps chromium` | Librerías de Linux que Chrome necesita |
+| `env: CI: "true"` | El script corre headless con `channel: 'chrome'` |
 
-```bash
-node monitor.js   # sin --once: ejecuta ahora y queda corriendo con cron
-```
+> Ver `adidas/SCRAPING_ADIDAS.md` para el análisis técnico completo del bypass
+> de Akamai Bot Manager (TLS fingerprint, HTTP/2 fingerprint, JS detection,
+> behavioral analysis).
+
+Los cron están desfasados para no pisarse:
+- Puma: `0 */12 * * *` (00:00 y 12:00 UTC)
+- Adidas: `30 */12 * * *` (00:30 y 12:30 UTC)
 
 ---
 
 ## Stack
 
 - **Node.js 20+** (ESM, `fetch` nativo)
-- **Resend** para emails
+- **Resend** para emails de alerta
 - **node-cron** para schedule local
-- **Vercel Cron** / **GitHub Actions** para schedule en la nube
+- **Playwright** + **playwright-extra** + **stealth plugin** (solo Adidas)
+- **GitHub Actions** para schedule en la nube (cada 12h)
